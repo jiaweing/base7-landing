@@ -7,7 +7,7 @@ export const analyticsConfig = {
   // Plausible Analytics configuration
   plausible: {
     domain: "base07.com",
-    customDomain: "https://stats.jiaweing.com",
+    customDomain: "https://data.amajor.ai",
     enabled: process.env.NODE_ENV === "production",
   },
 
