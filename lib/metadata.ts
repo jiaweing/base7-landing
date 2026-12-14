@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import type { BlogPost, Page } from "@/lib/notion";
+import type { Page } from "@/lib/notion";
 
 export const siteConfig = {
   name: "Base 7",
@@ -142,23 +142,6 @@ export function generateMetadata(options: MetadataOptions = {}): Metadata {
   };
 }
 
-export function generateBlogMetadata(post: BlogPost): Metadata {
-  const authorNames = post.authors?.map((author) => author.name) || [];
-
-  return generateMetadata({
-    title: post.title,
-    description: extractDescription(post.description || ""),
-    image: post.cover,
-    url: `/blog/${post.slug}`,
-    type: "article",
-    publishedTime: post.date,
-    modifiedTime: post.date,
-    authors: authorNames,
-    tags: post.tags,
-    category: post.tags?.[0] || "blog",
-  });
-}
-
 export function generatePageMetadata(page: Page): Metadata {
   return generateMetadata({
     title: page.title,
@@ -167,30 +150,6 @@ export function generatePageMetadata(page: Page): Metadata {
     url: `/${page.slug}`,
     type: "website",
   });
-}
-
-function extractDescription(content: string, maxLength = 160): string {
-  if (!content) return "";
-  // Remove markdown syntax
-  const plainText = content
-    .replace(/^#+\s+/gm, "") // Headers
-    .replace(/\*\*(.*?)\*\*/g, "$1") // Bold
-    .replace(/\*(.*?)\*/g, "$1") // Italic
-    .replace(/`(.*?)`/g, "$1") // Inline code
-    .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1") // Links
-    .replace(/!\[([^\]]*)\]\([^)]+\)/g, "$1") // Images
-    .replace(/\n+/g, " ") // Newlines
-    .trim();
-
-  // Extract first sentence or truncate
-  const sentences = plainText.split(". ");
-  if (sentences[0] && sentences[0].length <= maxLength) {
-    return sentences[0] + (sentences.length > 1 ? "." : "");
-  }
-
-  return plainText.length > maxLength
-    ? plainText.substring(0, maxLength).trim() + "..."
-    : plainText;
 }
 
 export function generateJsonLd(type: string, data: Record<string, any>) {
@@ -211,27 +170,5 @@ export function generateBreadcrumbJsonLd(
       name: breadcrumb.name,
       item: breadcrumb.url,
     })),
-  });
-}
-
-export function generateBlogJsonLd(post: BlogPost) {
-  const authorNames = post.authors?.map((author) => author.name) || [];
-
-  return generateJsonLd("BlogPosting", {
-    headline: post.title,
-    description: extractDescription(post.description || ""),
-    image: post.cover ? [post.cover] : undefined,
-    datePublished: post.date,
-    dateModified: post.date,
-    author: authorNames.map((name) => ({
-      "@type": "Person",
-      name,
-    })),
-    publisher: {
-      "@type": "Organization",
-      name: siteConfig.name,
-      url: siteConfig.url,
-    },
-    mainEntityOfPage: `${siteConfig.url}/blog/${post.slug}`,
   });
 }

@@ -7,7 +7,6 @@ import { ThemeToggle } from "@/components/theme-toggle";
 import { FadeIn } from "@/components/ui/fade-in";
 
 const menuItems = [
-  { name: "blog", href: "/blog" },
   { name: "build with us", href: "https://tally.so/r/wLoJKj" },
   { name: "become a partner", href: "https://tally.so/r/3x6PdG" },
   { name: "book a call", href: "https://cal.com/jiaweing/base7" },

@@ -48,9 +48,6 @@ export function MobileNav({ className }: MobileNavProps) {
                 <MobileLink href="/" onOpenChange={setOpen}>
                   Home
                 </MobileLink>
-                <MobileLink href="/blog" onOpenChange={setOpen}>
-                  Blog
-                </MobileLink>
                 {/* Removed Setup/Books as they might not exist, keeping requested links plus what was in header */}
                 <MobileLink
                   href="https://tally.so/r/wLoJKj"
