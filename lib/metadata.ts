@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import type { Page } from "@/lib/notion";
 
 export const siteConfig = {
   name: "Base 7",
@@ -140,16 +139,6 @@ export function generateMetadata(options: MetadataOptions = {}): Metadata {
       ...(modifiedTime && { "article:modified_time": modifiedTime }),
     },
   };
-}
-
-export function generatePageMetadata(page: Page): Metadata {
-  return generateMetadata({
-    title: page.title,
-    description: page.description,
-    modifiedTime: page.lastEdited,
-    url: `/${page.slug}`,
-    type: "website",
-  });
 }
 
 export function generateJsonLd(type: string, data: Record<string, any>) {

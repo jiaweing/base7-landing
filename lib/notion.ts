@@ -23,16 +23,6 @@ export const getNotionClient = () => {
 };
 
 // Types
-export interface Page {
-  id: string;
-  slug: string;
-  title: string;
-  content?: string; // Kept for types but unused in new implementation
-  cover?: string;
-  lastEdited: string;
-  description?: string;
-}
-
 export interface Project {
   id: string;
   slug: string;
@@ -166,120 +156,6 @@ const getProperty = (
 
   return "";
 };
-
-export const getPages = unstable_cache(
-  async (): Promise<Page[]> => {
-    const notion = getNotionClient();
-    const databaseId = process.env.NOTION_PAGES_DATABASE_ID;
-    if (!databaseId) return [];
-
-    try {
-      let response;
-      const filter = {
-        property: "Status",
-        status: {
-          equals: "Published",
-        },
-      };
-
-      if (notion.dataSources) {
-        response = await notion.dataSources.query({
-          data_source_id: databaseId,
-          filter,
-        });
-      } else {
-        response = await notion.databases.query({
-          database_id: databaseId,
-          filter,
-        });
-      }
-
-      return response.results
-        .map((page: any) => {
-          const hasCover = !!(
-            page.cover?.external?.url || page.cover?.file?.url
-          );
-          return {
-            id: page.id,
-            slug: getProperty(page, "Slug", "rich_text") || "",
-            title: getProperty(page, "Title", "title") || "Untitled",
-            lastEdited: page.last_edited_time,
-            cover: hasCover
-              ? `/api/notion-image?pageId=${page.id}&prop=cover`
-              : undefined,
-          };
-        })
-        .filter((p: Page) => p.slug);
-    } catch (e) {
-      console.error("Failed to fetch pages", e);
-      return [];
-    }
-  },
-  ["pages"],
-  { revalidate: 1800 }
-);
-
-export const getPage = unstable_cache(
-  async (
-    slug: string
-  ): Promise<{ page: Page | null; blocks: BlockObjectResponse[] }> => {
-    const notion = getNotionClient();
-    const databaseId = process.env.NOTION_PAGES_DATABASE_ID;
-
-    if (!databaseId) return { page: null, blocks: [] };
-
-    try {
-      let response;
-      const filter = {
-        property: "Slug",
-        rich_text: {
-          equals: slug,
-        },
-      };
-
-      if (notion.dataSources) {
-        response = await notion.dataSources.query({
-          data_source_id: databaseId,
-          filter,
-        });
-      } else {
-        response = await notion.databases.query({
-          database_id: databaseId,
-          filter,
-        });
-      }
-
-      if (response.results.length === 0) return { page: null, blocks: [] };
-
-      const pageData: any = response.results[0];
-
-      // Status gate: only Published pages are accessible directly
-      const status = getProperty(pageData, "Status", "select");
-      if (status && status !== "Published") return { page: null, blocks: [] };
-
-      const hasCover = !!(
-        pageData.cover?.external?.url || pageData.cover?.file?.url
-      );
-      const page: Page = {
-        id: pageData.id,
-        slug: getProperty(pageData, "Slug", "rich_text") || "",
-        title: getProperty(pageData, "Title", "title") || "Untitled",
-        lastEdited: pageData.last_edited_time,
-        cover: hasCover
-          ? `/api/notion-image?pageId=${pageData.id}&prop=cover`
-          : undefined,
-      };
-
-      const blocks = await fetchPageBlocks(pageData.id);
-      return { page, blocks };
-    } catch (e) {
-      console.error(`Failed to fetch page ${slug}`, e);
-      return { page: null, blocks: [] };
-    }
-  },
-  ["page"],
-  { revalidate: 1800 }
-);
 
 export const getProjects = unstable_cache(
   async (): Promise<Project[]> => {
